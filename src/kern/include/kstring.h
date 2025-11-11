@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 
+ * Copyright (c) 2022
  * Computer Science and Engineering, University of Dhaka
  * Credit: CSE Batch 25 (starter) and Prof. Mosaddek Tushar
  *
@@ -27,35 +27,37 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
  * SUCH DAMAGE.
  */
- 
+
 #ifndef __STRING_H
 #define __STRING_H
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
+#include <stddef.h>
 #include <stdint.h>
 #include <types.h>
-int __str_to_num(uint8_t*,uint8_t);
-void __reverse_str(uint8_t*);
-uint32_t __strlen(uint8_t*);
-uint8_t * convert(int,uint8_t);
-uint8_t * convertu32(uint32_t,uint8_t);
-uint8_t *float2str(float);
-float str2float(uint8_t*);
-void *kmemset(void*,uint8_t,size_t);
-void StrCat(char*,char*);
-void strcopy(uint8_t*,const uint8_t*);
-void clear_str(uint8_t*,uint32_t);
-void strncopy(uint8_t*,const uint8_t*,uint32_t,uint32_t);
-void byte_to_hex(uint8_t*,uint8_t);
-void show_byte_hex_str(uint8_t);
-void show_byte_stream_hex(uint8_t *,uint32_t);
-uint8_t strcomp(uint8_t*,uint8_t*);
-void strn4mcopy(uint8_t*,uint8_t*,uint32_t, uint32_t,uint32_t);
-void strncopy_cmd(uint8_t*,const uint8_t*,const uint8_t);
-void uint16_to_str(uint8_t*,uint16_t);
-uint32_t strCat_n_to_m(uint8_t* target,uint8_t *src,uint32_t tr_start, uint32_t start,size_t size);
+    int __str_to_num(uint8_t *, uint8_t);
+    void __reverse_str(uint8_t *);
+    uint32_t __strlen(uint8_t *);
+    uint8_t *convert(int, uint8_t);
+    uint8_t *convertu32(uint32_t, uint8_t);
+    uint8_t *float2str(float);
+    float str2float(uint8_t *);
+    void *kmemset(void *, uint8_t, size_t);
+    void StrCat(char *, char *);
+    void strcopy(uint8_t *, const uint8_t *);
+    void clear_str(uint8_t *, uint32_t);
+    void strncopy(uint8_t *, const uint8_t *, uint32_t, uint32_t);
+    void byte_to_hex(uint8_t *, uint8_t);
+    void show_byte_hex_str(uint8_t);
+    void show_byte_stream_hex(uint8_t *, uint32_t);
+    uint8_t strcomp(uint8_t *, uint8_t *);
+    void strn4mcopy(uint8_t *, uint8_t *, uint32_t, uint32_t, uint32_t);
+    void strncopy_cmd(uint8_t *, const uint8_t *, const uint8_t);
+    void uint16_to_str(uint8_t *, uint16_t);
+    uint32_t strCat_n_to_m(uint8_t *target, uint8_t *src, uint32_t tr_start, uint32_t start, size_t size);
 #ifdef __cplusplus
 }
 #endif

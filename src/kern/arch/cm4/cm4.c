@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 
+ * Copyright (c) 2022
  * Computer Science and Engineering, University of Dhaka
  * Credit: CSE Batch 25 (starter) and Prof. Mosaddek Tushar
  *
@@ -27,151 +27,64 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
  * SUCH DAMAGE.
  */
- 
+
 #include <cm4.h>
 #include <sys_clock.h>
 #include <syscall.h>
 
-volatile static uint32_t __mscount = 0U; // millisecond counter
+/************************************************************************************
+ * __SysTick_init(uint32_t reload)
+ * Function initialize the SysTick clock. The function with a weak attribute enables
+ * redefining the function to change its characteristics whenever necessary.
+ **************************************************************************************/
+
+void __attribute__((weak)) __SysTick_init(uint32_t reload) { (void)reload; }
+void __attribute__((weak)) SysTickIntDisable(void) {}
+
+void __attribute__((weak)) SysTickIntEnable(void) {}
+/************************************************************************************
+ * __sysTick_enable(void)
+ * The function enables the SysTick clock if already not enabled.
+ * redefining the function to change its characteristics whenever necessary.
+ **************************************************************************************/
+void __attribute__((weak)) __SysTick_enable(void) {}
+void __attribute__((weak)) __sysTick_disable(void) {}
+uint32_t __attribute__((weak)) __getSysTickCount(void) { return 0U; }
+/************************************************************************************
+ * __updateSysTick(uint32_t count)
+ * Function reinitialize the SysTick clock. The function with a weak attribute enables
+ * redefining the function to change its characteristics whenever necessary.
+ **************************************************************************************/
+
+void __attribute__((weak)) __updateSysTick(uint32_t count) { (void)count; }
 
 /************************************************************************************
-* __SysTick_init(uint32_t reload) 
-* Function initialize the SysTick clock. The function with a weak attribute enables 
-* redefining the function to change its characteristics whenever necessary.
-**************************************************************************************/
+ * __getTime(void)
+ * Function return the SysTick elapsed time from the begining or reinitialing. The function with a weak attribute enables
+ * redefining the function to change its characteristics whenever necessary.
+ **************************************************************************************/
 
-void __SysTick_init(uint32_t reload)
-{
-    /* disable counter and reset current value */
-    SYSTICK->CTRL &= ~SysTick_CTRL_ENABLE_Msk;
-    SYSTICK->VAL  = 0U;
-    __mscount = 0U;
+uint32_t __attribute__((weak)) __getTime(void) { return 0U; }
 
-    /* Configure SysTick reload to generate 'reload' ticks per second using AHB clock */
-    uint32_t ahb_clk_hz = __AHB_CLK();
-    uint32_t load_value = (ahb_clk_hz / reload) - 1U ;
-    
-    if(load_value > SysTick_LOAD_RELOAD_Msk)
-    {
-        load_value = SysTick_LOAD_RELOAD_Msk;
-    }
-    SYSTICK->LOAD = load_value;
-    /* enable interrupt and internal clock source, then enable counter */
-    SYSTICK->CTRL |= (SysTick_CTRL_TICKINT_Msk | SysTick_CTRL_CLKSOURCE_Msk);
-    SYSTICK->CTRL |= SysTick_CTRL_ENABLE_Msk;
-}
-void SysTickIntDisable(void)
-{
-    SYSTICK->CTRL &= ~SysTick_CTRL_TICKINT_Msk;
-}
+uint32_t __attribute__((weak)) __get__Second(void) { return 0U; }
+uint32_t __attribute__((weak)) __get__Minute(void) { return 0U; }
+uint32_t __attribute__((weak)) __get__Hour(void) { return 0U; }
+void __attribute__((weak)) SysTick_Handler(void) {}
 
-void SysTickIntEnable(void)
-{
-    SYSTICK->CTRL |= SysTick_CTRL_TICKINT_Msk;
-}
-/************************************************************************************
-* __sysTick_enable(void) 
-* The function enables the SysTick clock if already not enabled. 
-* redefining the function to change its characteristics whenever necessary.
-**************************************************************************************/
-void __SysTick_enable(void)
-{
-    SYSTICK->CTRL |= SysTick_CTRL_ENABLE_Msk;
-}
-void __SysTick_disable(void)
-{
-    SYSTICK->CTRL &= ~SysTick_CTRL_ENABLE_Msk;
-}
-uint32_t __getSysTickCount(void)
-{
-    return SYSTICK->VAL;
-}
-/************************************************************************************
-* __updateSysTick(uint32_t count) 
-* Function reinitialize the SysTick clock. The function with a weak attribute enables 
-* redefining the function to change its characteristics whenever necessary.
-**************************************************************************************/
+void __enable_fpu() { SCB->CPACR |= ((0xFUL << 20)); }
 
-void __updateSysTick(uint32_t count)
+uint8_t __attribute__((weak)) ms_delay(uint32_t delay)
 {
-    if(count == 0U)
-    {
-        return;
-    }
-    if(count > SysTick_LOAD_RELOAD_Msk)
-    {
-        count = SysTick_LOAD_RELOAD_Msk;
-    }
-    /* reinitialize with new reload count */
-    SYSTICK->CTRL &= ~SysTick_CTRL_ENABLE_Msk;
-    SYSTICK->LOAD = count;
-    SYSTICK->VAL  = 0U;
-    __mscount = 0U;
-    SYSTICK->CTRL |= SysTick_CTRL_ENABLE_Msk;
-}
-
-/************************************************************************************
-* __getTime(void) 
-* Function return the SysTick elapsed time from the begining or reinitialing. The function with a weak attribute enables 
-* redefining the function to change its characteristics whenever necessary.
-**************************************************************************************/
-
-uint32_t __getTime(void)
-{
-    /* return elapsed time in milliseconds (truncated) */
-    uint32_t ahb_per_ms = (__AHB_CLK() / 1000U);
-    uint32_t partial_ms = 0U;
-    if(ahb_per_ms != 0U)
-    {
-        partial_ms = (SYSTICK->LOAD - SYSTICK->VAL) / ahb_per_ms;
-    }
-    return (__mscount + partial_ms);
-}
-uint32_t __get__Second(void){
-    return (__mscount / 1000U);
-}
-uint32_t __get__Minute(void){
-    return (__mscount / 60000U);
-}
-uint32_t __get__Hour(void){
-    return (__mscount / 3600000U);
-}
-void SysTick_Handler(void)
-{
-    __mscount++;
-}
-
-void __enable_fpu()
-{
-    SCB->CPACR |= ((0xFUL<<20));
-}
-
-uint8_t ms_delay(uint32_t delay)
-{
-    uint32_t start = __mscount;
-    while(((uint32_t)(__mscount - start)) < delay)
-    {
-        __NOP();
-    }
+    (void)delay;
     return 0U;
 }
 
-uint32_t getmsTick(void)
+uint32_t __attribute__((weak)) getmsTick(void) { return 0U; }
+
+uint32_t __attribute__((weak)) wait_until(uint32_t delay)
 {
-    return __mscount;
+    (void)delay;
+    return 0U;
 }
 
-uint32_t wait_until(uint32_t delay)
-{
-    uint32_t start = __mscount;
-    while(((uint32_t)(__mscount - start)) < delay)
-    {
-        __NOP();
-    }
-    return (uint32_t)(__mscount - start);
-}
-
-void SYS_SLEEP_WFI(void)
-{
-    __WFI();
-}
+void SYS_SLEEP_WFI(void) { __WFI(); }

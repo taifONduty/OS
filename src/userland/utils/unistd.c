@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 
+ * Copyright (c) 2022
  * Computer Science and Engineering, University of Dhaka
  * Credit: CSE Batch 25 (starter) and Prof. Mosaddek Tushar
  *
@@ -27,7 +27,57 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
  * SUCH DAMAGE.
  */
- 
-#include <unistd.h>
-/* Write your highlevel I/O details */
 
+#include <stdint.h> // For uint32_t, uint16_t, etc.
+#include <syscall_def.h>
+#include <unistd.h>
+
+static inline uint32_t do_syscall(uint32_t num, uint32_t p1, uint32_t p2, uint32_t p3)
+{
+    register uint32_t syscall_id __asm("r0") = num;
+    register uint32_t param1 __asm("r1") = p1;
+    register uint32_t param2 __asm("r2") = p2;
+    register uint32_t param3 __asm("r3") = p3;
+
+    __asm volatile("svc #0" : "+r"(syscall_id) : "r"(param1), "r"(param2), "r"(param3) : "memory");
+
+    return syscall_id; // Result is stored in r0
+}
+
+ssize_t write(int fd, const void *buf, size_t count)
+{
+    return (ssize_t)do_syscall(SYS_write, (uint32_t)fd, (uint32_t)buf, (uint32_t)count);
+}
+
+ssize_t read(int fd, void *buf, size_t count)
+{
+    return (ssize_t)do_syscall(SYS_read, (uint32_t)fd, (uint32_t)buf, (uint32_t)count);
+}
+
+int getpid(void)
+{
+    return (int)do_syscall(SYS_getpid, 0, 0, 0);
+}
+
+uint32_t getSysTickTime(void)
+{
+    return do_syscall(SYS___time, 0, 0, 0);
+}
+
+int yield(void)
+{
+    return (int)do_syscall(SYS_yield, 0, 0, 0);
+}
+
+void exit(int status)
+{
+    do_syscall(SYS__exit, (uint32_t)status, 0, 0);
+    while (1)
+    {
+    } // Should never return
+}
+
+int reboot(void)
+{
+    return (int)do_syscall(SYS_reboot, 0, 0, 0);
+}

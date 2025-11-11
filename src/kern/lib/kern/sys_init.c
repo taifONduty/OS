@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 
+ * Copyright (c) 2022
  * Computer Science and Engineering, University of Dhaka
  * Credit: CSE Batch 25 (starter) and Prof. Mosaddek Tushar
  *
@@ -27,7 +27,7 @@
  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
  * SUCH DAMAGE.
  */
- 
+
 #include <sys_init.h>
 #include <cm4.h>
 #include <sys_clock.h>
@@ -46,41 +46,38 @@
 #endif
 extern UART_HandleTypeDef huart6;
 
-/* Forward declaration to avoid implicit declaration warning */
-void display_group_info(void);
-
 void __sys_init(void)
 {
-	__init_sys_clock(); //configure system clock 180 MHz
-	__ISB();	
-	__enable_fpu(); //enable FPU single precision floating point unit
+	__init_sys_clock(); // configure system clock 180 MHz
+	__ISB();
+	__enable_fpu(); // enable FPU single precision floating point unit
 	__ISB();
 	NVIC_SetPriorityGrouping(NVIC_PRIORITYGROUP_4);
-	__SysTick_init(1000);	//enable systick for 1ms
-	//SYS_RTC_init();
-	SerialLin2_init(__CONSOLE,0);
-	SerialLin6_init(&huart6,0);
+	__SysTick_init(1000); // enable systick for 1ms
+	// SYS_RTC_init();
+	SerialLin2_init(__CONSOLE, 0);
+	SerialLin6_init(&huart6, 0);
 	Ringbuf_init(__CONSOLE);
 	Ringbuf_init(&huart6);
 	ConfigTimer2ForSystem();
 	__ISB();
-	#ifdef DEBUG
+#ifdef DEBUG
 	kprintf("\n************************************\r\n");
 	kprintf("Booting Machine Intelligence System 1.0 .....\r\n");
 	kprintf("Copyright (c) 2024, Prof. Mosaddek Tushar, CSE, DU\r\n");
 	kprintf("CPUID %x\n", SCB->CPUID);
 	kprintf("OS Version: 2024.1.0.0\n");
-	kprintf("Time Elapse %d ms\n",__getTime());
+	kprintf("Time Elapse %d ms\n", __getTime());
 	kprintf("*************************************\r\n");
 	kprintf("# ");
 	show_system_info();
 	display_group_info();
-	#endif
+#endif
 }
 
 /*
-* Do not remove it is for debug purpose
-*/
+ * Do not remove it is for debug purpose
+ */
 
 void SYS_ROUTINE(void)
 {
@@ -88,18 +85,13 @@ void SYS_ROUTINE(void)
 }
 
 /*
-* Display your Full Name, Registration Number and Class Roll
-* Each line displays a student or group member information
-*/
+ * Display your Full Name, Registration Number and Class Roll
+ * Each line displays a student or group member information
+ */
 void display_group_info(void)
 {
-	kprintf("Konichiwa\nWe're back!\n");
-	kprintf("Tazkia Malik\nRoll: 07");
-	kprintf("Rubaiya Tarannum Mrittika\nRoll: 07");
-	kprintf("Taif Ahmed Turjo\nRoll: 45");
-
-	while(1){
-		kprintf("Time Elapse %d ms\n",__getTime());
-	}
-
+	kprintf("Konichiwa, We're back! \n");
+	kprintf("Tazkia Malik\nRoll: 7\n");
+	kprintf("Taif Ahmed Turjo\nRoll: 45\n");
+	kprintf("Rubaiya Tarannum Mrittika\nRoll: 49\n");
 }

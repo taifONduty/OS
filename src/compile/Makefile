@@ -51,6 +51,7 @@ LDFLAGS = -nostdlib \
 all: kstring.o \
 kmath.o \
 cm4.o \
+systick.o \
 mcu_info.o \
 kfloat.o \
 sys_clock.o \
@@ -117,6 +118,9 @@ stm32_startup.o: $(OS_SYS_LIB)/stm32_startup.c
 cm4.o: $(OS_PATH)/arch/cm4/cm4.c
 	$(CC) $(CFLAGS) $(INCLUDE) $^ -o $(OBJECT)/$@
 
+systick.o: $(OS_PATH)/arch/cm4/systick.c
+	$(CC) $(CFLAGS) $(INCLUDE) $^ -o $(OBJECT)/$@
+
 kfloat.o: $(OS_PATH)/lib/kfloat.c
 	$(CC) $(CFLAGS) $(INCLUDE) $^ -o $(OBJECT)/$@
 
@@ -161,6 +165,7 @@ test_can.o: $(USERLAND)/utils/test_can.c
 
 duos: $(OBJECT)/kmath.o \
 	$(OBJECT)/kfloat.o  \
+	$(OBJECT)/systick.o \
 	$(OBJECT)/cm4.o \
 	$(OBJECT)/mcu_info.o \
 	$(OBJECT)/kstring.o \
@@ -173,6 +178,9 @@ duos: $(OBJECT)/kmath.o \
 	$(OBJECT)/sys_init.o \
 	$(OBJECT)/unistd.o \
 	$(OBJECT)/times.o \
+	$(OBJECT)/kunistd.o \
+	$(OBJECT)/ktimes.o \
+	$(OBJECT)/syscall.o \
 	$(OBJECT)/serial_lin.o \
 	$(OBJECT)/UsartRingBuffer.o \
 	$(OBJECT)/debug.o \
@@ -188,6 +196,7 @@ $	$(OBJECT)/m5stack_error.o
 
 final.elf: $(OBJECT)/kmath.o \
 	$(OBJECT)/kfloat.o  \
+	$(OBJECT)/systick.o \
 	$(OBJECT)/cm4.o \
 	$(OBJECT)/mcu_info.o \
 	$(OBJECT)/kstring.o \
@@ -200,6 +209,9 @@ final.elf: $(OBJECT)/kmath.o \
 	$(OBJECT)/sys_init.o \
 	$(OBJECT)/unistd.o \
 	$(OBJECT)/times.o \
+	$(OBJECT)/kunistd.o \
+	$(OBJECT)/ktimes.o \
+	$(OBJECT)/syscall.o \
 	$(OBJECT)/serial_lin.o \
 	$(OBJECT)/UsartRingBuffer.o \
 	$(OBJECT)/debug.o \
@@ -218,6 +230,5 @@ clean:
 
 # To Students -- Modify to match with the appropriate driver file.
 load:
-	OPENOCD_SCRIPTS=`brew --prefix open-ocd`/share/openocd/scripts ; \
-	openocd -f $$OPENOCD_SCRIPTS/board/stm32f4discovery.cfg -c "program $(TARGET)/duos verify reset exit"
+	openocd -f C:/openocd/openocd/scripts/board/stm32f4discovery.cfg -f C:/openocd/openocd/scripts/interface/stlink.cfg -c "program build/final.elf verify reset exit"
 
